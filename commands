@@ -161,3 +161,11 @@ ns1 IN A 192.168.2.250
 #########################
 
 sudo sed -i 's/\bjupiter\([0-9]\+[wr]\)\b/jup\1/g' /etc/dhcp/dhcpd.conf
+
+sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf
+
+sudo systemctl restart isc-dhcp-server
+sudo python3 /usr/local/bin/dhcp_dns_sync.py
+
+dig @192.168.2.250 jup5w.cell +short
+dig @192.168.2.250 jup5r.cell +short
