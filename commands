@@ -160,6 +160,4 @@ ns1 IN A 192.168.2.250
 
 #########################
 
-https://chatgpt.com/share/6afb453c-4ec0-83ea-a66f-40c346972f6e?ogimg=plain
-
-https://chatgpt.com/share/6afb4d6d-8e20-83ea-81c5-9536565c0fad?ogimg=plain
+sudo sed -i 's/\bjupiter\([0-9]\+[wr]\)\b/jup\1/g' /etc/dhcp/dhcpd.conf
