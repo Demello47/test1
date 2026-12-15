@@ -1,0 +1,4 @@
+kernel http://192.168.50.10/ubuntu/vmlinuz initrd=initrd ip=dhcp boot=casper url=http://192.168.50.10/ubuntu/ubuntu.iso cloud-config-url=/dev/null
+initrd http://192.168.50.10/ubuntu/initrd
+boot
+
