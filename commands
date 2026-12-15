@@ -169,3 +169,6 @@ sudo python3 /usr/local/bin/dhcp_dns_sync.py
 
 dig @192.168.2.250 jup5w.cell +short
 dig @192.168.2.250 jup5r.cell +short
+
+#########################
+sudo lsof -i -P -n | grep LISTEN
