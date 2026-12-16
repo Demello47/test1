@@ -4,3 +4,4 @@ boot
 
 
 
+sudo tcpdump -ni any 'udp port 67 or udp port 68 or udp port 69 or tcp port 80 or tcp port 443'
