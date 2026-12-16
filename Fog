@@ -2,3 +2,5 @@ kernel http://192.168.50.10/ubuntu/vmlinuz initrd=initrd ip=dhcp boot=casper url
 initrd http://192.168.50.10/ubuntu/initrd
 boot
 
+
+
