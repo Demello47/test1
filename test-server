@@ -1,0 +1,20 @@
+sudo apt update && sudo apt install -y \
+net-tools iproute2 iputils-ping dnsutils \
+traceroute mtr-tiny tcpdump nmap ethtool \
+curl wget netcat-openbsd iperf3 arping \
+openssh-server openssh-client rsync sshfs \
+tmux screen htop btop iotop iftop nload \
+sysstat lsof ncdu tree \
+dmidecode lshw pciutils usbutils \
+smartmontools nvme-cli lm-sensors inxi hdparm \
+nano vim mc zip unzip p7zip-full \
+tar gzip bzip2 xz-utils file jq ripgrep \
+python3 python3-pip python3-venv python3-dev \
+build-essential git cmake \
+auditd audispd-plugins rsyslog chrony ufw \
+openssl ca-certificates \
+parted gdisk gparted ntfs-3g \
+dosfstools exfatprogs lvm2 \
+acl attr bash-completion man-db \
+software-properties-common apt-transport-https \
+&& sudo systemctl enable --now ssh
