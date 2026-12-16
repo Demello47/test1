@@ -1,1 +1,3 @@
 sudo ufw status numbered
+
+sudo ufw allow in on eno1 from 192.168.1.0/24 to any port 443 proto tcp comment 'HTTPS from 192.168.1.0 LAN
