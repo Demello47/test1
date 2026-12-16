@@ -6,3 +6,77 @@ boot
 
 
 sudo tcpdump -ni any 'udp port 67 or udp port 68 or udp port 69 or tcp port 80 or tcp port 443'
+
+
+sudo mkdir -p /var/www/html/ubuntu/autoinstall
+sudo touch /var/www/html/ubuntu/autoinstall/meta-data
+sudo nano /var/www/html/ubuntu/autoinstall/user-data
+
+
+kernel http://192.168.2.250/ubuntu/vmlinuz initrd=initrd ip=dhcp boot=casper url=http://192.168.2.250/ubuntu/ub.iso autoinstall ds=nocloud-net;s=http://192.168.2.250/ubuntu/autoinstall/ cloud-config-url=/dev/null
+initrd http://192.168.2.250/ubuntu/initrd
+shim http://192.168.2.250/ubuntu/shimx64.efi
+boot
+
+
+openssl passwd -6
+
+sudo nano /var/www/html/ubuntu/autoinstall/user-data
+
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: America/Chicago
+
+  identity:
+    hostname: ubuntu-desktop
+    username: adminuser
+    password: "REPLACE_WITH_PASSWORD_HASH"
+
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  storage:
+    layout:
+      name: direct
+
+  refresh-installer:
+    update: false
+
+  packages:
+    - net-tools
+    - dnsutils
+    - curl
+    - wget
+    - nmap
+    - tcpdump
+    - traceroute
+    - htop
+    - nano
+    - vim
+    - git
+    - tree
+    - rsync
+    - tmux
+    - python3-pip
+    - python3-venv
+    - unzip
+    - jq
+    - ethtool
+    - smartmontools
+    - nvme-cli
+    - lm-sensors
+    - lshw
+    - dmidecode
+    - ncdu
+
+  shutdown: reboot
+
+
+sudo nano /var/www/html/ubuntu/autoinstall/meta-data
+
+instance-id: ubuntu-autoinstall
