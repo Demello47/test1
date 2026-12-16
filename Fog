@@ -1,7 +1,8 @@
-kernel http://192.168.50.10/ubuntu/vmlinuz initrd=initrd ip=dhcp boot=casper url=http://192.168.50.10/ubuntu/ubuntu.iso cloud-config-url=/dev/null
-initrd http://192.168.50.10/ubuntu/initrd
-boot
 
+kernel http://192.168.2.250/ubuntu/vmlinuz initrd=initrd ip=dhcp boot=casper url=http://192.168.2.250/ubuntu/ubuntu.iso cloud-config-url=/dev/null
+initrd http://192.168.2.250/ubuntu/initrd
+shim http://192.168.2.250/ubuntu/shimx64.efi
+boot
 
 
 sudo tcpdump -ni any 'udp port 67 or udp port 68 or udp port 69 or tcp port 80 or tcp port 443'
