@@ -15,3 +15,12 @@ tmux Сохранение терминальных сессий
 
 sudo apt update
 sudo apt install -y openssh-server curl wget git htop nvtop iotop ncdu net-tools unzip build-essential python3 python3-pip python3-venv chrony rsync tmux
+
+
+
+5
+lscpu
+free -h
+lsblk
+lspci | grep -i nvidia
+nvidia-smi
