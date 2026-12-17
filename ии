@@ -32,11 +32,9 @@ nvidia-smi
 1. Устанавливаем необходимые пакеты
 
 
-sudo apt update
-sudo apt install -y ca-certificates curl
-
 sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 
 2. Добавляем официальный ключ Docker
 
