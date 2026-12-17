@@ -61,4 +61,31 @@ sudo docker compose version
 sudo systemctl is-active docker
 sudo docker run --rm hello-world
 
+Этап 2. Установка NVIDIA Container Toolkit
+Этот компонент позволит Docker-контейнерам использовать твою RTX A4000 для работы AI.
+1. Добавляем официальный ключ NVIDIA
+
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+
+2. Добавляем репозиторий NVIDIA
+
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+3. Устанавливаем NVIDIA Container Toolkit
+
+
+sudo apt update
+sudo apt install -y nvidia-container-toolkit
+
+4. Настраиваем Docker для работы с GPU
+
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+
+5. Проверяем работоспособность
+
+nvidia-ctk --version
+sudo docker run --rm --gpus all ubuntu:24.04 nvidia-smi
+
+
 
