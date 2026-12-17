@@ -1,0 +1,17 @@
+htop Мониторинг CPU и RAM
+nvtop Мониторинг видеокарты
+iotop Мониторинг нагрузки на диски
+ncdu Анализ занятого места
+net-tools Сетевые инструменты
+unzip Распаковка архивов
+build-essential Компиляция программ
+python3 Основной язык нашей платформы
+python3-pip Установка Python-библиотек
+python3-venv Изолированные Python-окружения
+chrony Синхронизация времени
+rsync Копирование и синхронизация файлов
+tmux Сохранение терминальных сессий
+
+
+sudo apt update
+sudo apt install -y openssh-server curl wget git htop nvtop iotop ncdu net-tools unzip build-essential python3 python3-pip python3-venv chrony rsync tmux
