@@ -155,7 +155,11 @@ sudo mkdir -p /opt/ai/security/reports
 sudo syft docker:ubuntu:24.04 -o cyclonedx-json | sudo tee /opt/ai/security/reports/ubuntu-sbom.json > /dev/null
 
 
+##############################
 
+sudo apt update && sudo apt install -y tcpdump htop iotop sysstat jq zstd
+
+##############################
 
 
 Этап ?. Установка Ollama
