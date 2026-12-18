@@ -87,5 +87,98 @@ sudo systemctl restart docker
 nvidia-ctk --version
 sudo docker run --rm --gpus all ubuntu:24.04 nvidia-smi
 
+Этап 3. Установка Trivy
+Trivy — инструмент с открытым исходным кодом от Aqua Security для проверки Docker-образов, файлов и зависимостей на известные уязвимости.
+1. Устанавливаем необходимые пакеты
+sudo apt update
+sudo apt install -y wget gnupg ca-certificates
+2. Добавляем официальный ключ Trivy
+sudo mkdir -p /etc/apt/keyrings
+
+wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo gpg --dearmor -o /etc/apt/keyrings/trivy.gpg
+
+3. Добавляем официальный репозиторий
+echo "deb [signed-by=/etc/apt/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
+
+4. Устанавливаем Trivy
+sudo apt update
+sudo apt install -y trivy
+
+5. Загружаем базы уязвимостей
+
+sudo trivy image --download-db-only
+sudo trivy image --download-java-db-only
+Они понадобятся для работы без интернета.
+
+6. Проверяем установленный ранее образ Ubuntu
+sudo trivy image --scanners vuln,secret --severity HIGH,CRITICAL ubuntu:24.04
+7. Проверяем версию и автономное сканирование
+sudo trivy --version
+
+sudo trivy image \
+  --skip-db-update \
+  --skip-java-db-update \
+  --offline-scan \
+  --scanners vuln,secret \
+  ubuntu:24.04
+Официальный проект: github.com/aquasecurity/trivy
+
+
+Этап ?. Установка Ollama
+Ollama — это движок, который будет запускать наши локальные AI-модели без подключения к интернету после их загрузки.
+
+1. Скачиваем официальный Docker-образ
+
+sudo docker pull ollama/ollama:latest
+
+2. Создаём постоянное хранилище моделей
+
+sudo mkdir -p /opt/ai/ollama
+
+Все скачанные модели будут храниться в этой директории, независимо от состояния контейнера.
+
+3. Запускаем Ollama с поддержкой GPU
+
+sudo docker run -d \
+  --name ollama \
+  --gpus all \
+  --restart unless-stopped \
+  -v /opt/ai/ollama:/root/.ollama \
+  -p 127.0.0.1:11434:11434 \
+  -e OLLAMA_NUM_PARALLEL=1 \
+  -e OLLAMA_MAX_LOADED_MODELS=1 \
+  ollama/ollama:latest
+
+4. Проверяем работоспособность
+
+sudo docker ps
+sudo docker logs ollama
+sudo docker exec ollama ollama --version
+curl http://127.0.0.1:11434/api/version
+
+5. Скачиваем первую AI-модель
+Начинаем с Qwen2.5-Coder 14B для анализа тестовых скриптов.
+
+
+sudo docker exec -it ollama ollama pull qwen2.5-coder:14b
+
+Размер загрузки — примерно 9 ГБ.
+6. Запускаем первый AI
+
+sudo docker exec -it ollama ollama run qwen2.5-coder:14b
+
+
+Можешь задать ему вопрос на русском языке.
+Для выхода введи /bye.
+7. Проверяем использование видеокарты
+Во втором SSH-терминале выполни:
+
+watch -n 1 nvidia-smi
+
+А также
+
+sudo docker exec ollama ollama ps
+
+В столбце PROCESSOR желательно увидеть 100% GPU.
 
 
