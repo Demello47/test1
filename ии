@@ -161,6 +161,108 @@ sudo apt update && sudo apt install -y tcpdump htop iotop sysstat jq zstd
 
 ##############################
 
+Этап 3 — установка ClickHouse
+Все команды в одном блоке, с комментариями на английском. Можно скопировать целиком и выполнить в Bash. Для начала используем LTS-ветку ClickHouse 26.3, фиксируя фактический digest образа.
+
+# Stop on errors
+set -e
+set -o pipefail
+
+# Create directories
+sudo mkdir -p /opt/mars/clickhouse
+sudo mkdir -p /opt/mars/security/reports
+sudo mkdir -p /data/mars/clickhouse
+
+# Download official ClickHouse image
+sudo docker pull clickhouse/clickhouse-server:26.3
+
+# Get exact image digest
+IMAGE=$(sudo docker image inspect \
+  --format '{{index .RepoDigests 0}}' \
+  clickhouse/clickhouse-server:26.3)
+
+# Save image digest
+echo "$IMAGE" | sudo tee /opt/mars/clickhouse/image.txt
+
+# Scan image for vulnerabilities and secrets
+sudo trivy image --scanners vuln,secret \
+  --severity HIGH,CRITICAL "$IMAGE" | \
+  sudo tee /opt/mars/security/reports/clickhouse-trivy.txt
+
+# Generate SBOM report
+sudo syft "$IMAGE" -o cyclonedx-json | \
+  sudo tee /opt/mars/security/reports/clickhouse-sbom.json > /dev/null
+
+# Review security report
+sudo cat /opt/mars/security/reports/clickhouse-trivy.txt
+
+# Confirm installation
+read -r -p "Continue installation? (yes/no): " ANSWER
+
+if [ "$ANSWER" = "yes" ]; then
+
+    # Create isolated Docker network
+    sudo docker network inspect mars-backend > /dev/null 2>&1 || \
+    sudo docker network create --internal mars-backend
+
+    # Generate database password
+    PASSWORD=$(openssl rand -hex 24)
+
+    # Save database credentials
+    printf 'CLICKHOUSE_USER=mars_admin\nCLICKHOUSE_PASSWORD=%s\nCLICKHOUSE_DB=mars\n' "$PASSWORD" | \
+      sudo sh -c 'umask 077; cat > /opt/mars/clickhouse/clickhouse.env'
+
+    # Start ClickHouse container
+    sudo docker run -d \
+      --name mars-clickhouse \
+      --restart unless-stopped \
+      --network mars-backend \
+      --env-file /opt/mars/clickhouse/clickhouse.env \
+      -p 127.0.0.1:8123:8123 \
+      -p 127.0.0.1:9000:9000 \
+      -v /data/mars/clickhouse:/var/lib/clickhouse \
+      "$IMAGE"
+
+    # Wait for database startup
+    sleep 15
+
+    # Check container status
+    sudo docker ps --filter name=mars-clickhouse
+
+    # Check database connection
+    sudo docker exec mars-clickhouse clickhouse-client \
+      --user mars_admin --password "$PASSWORD" \
+      --query "SELECT version()"
+
+    # Check available databases
+    sudo docker exec mars-clickhouse clickhouse-client \
+      --user mars_admin --password "$PASSWORD" \
+      --query "SHOW DATABASES"
+
+    # Check CPU and RAM usage
+    sudo docker stats --no-stream mars-clickhouse
+
+    unset PASSWORD
+fi
+
+
+Project MARS
+Database mars
+Administrator mars_admin
+ClickHouse mars-clickhouse
+Vector mars-vector
+Rclone mars-rclone
+API mars-api
+Ollama mars-ollama
+Open WebUI mars-webui
+Docker Network mars-backend
+Configuration /opt/mars/
+Data Storage /data/mars/
+
+################
+
+###########№##################
+
 
 Этап ?. Установка Ollama
 Ollama — это движок, который будет запускать наши локальные AI-модели без подключения к интернету после их загрузки.
