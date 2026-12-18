@@ -266,7 +266,61 @@ Data Storage /data/mars/
 
 ################
 
+
+Этап 4 — установка Rclone
+Rclone будет скачивать оригинальные логи с Windows и Linux через SFTP, включая станции за SSH Jump Server.
+Все команды одним блоком, с комментариями на английском.
+
+
+nano install_rclone.sh
+
+
+# Stop on errors
+set -e
+
+# Update package list
+sudo apt update
+
+# Install Rclone and SSH client
+sudo apt install -y rclone openssh-client
+
+# Create configuration directories
+sudo mkdir -p /opt/mars/rclone
+sudo mkdir -p /opt/mars/scripts
+sudo mkdir -p /opt/mars/logs/rclone
+
+# Create data directories
+sudo mkdir -p /data/mars/incoming
+sudo mkdir -p /data/mars/staging
+sudo mkdir -p /data/mars/archive
+sudo mkdir -p /data/mars/unparsed
+sudo mkdir -p /data/mars/buffer
+
+# Protect Rclone configuration directory
+sudo chmod 700 /opt/mars/rclone
+
+# Check Rclone version
+rclone version
+
+# Check SSH version
+ssh -V
+
+# Check available disk space
+df -h /data/mars
+
+# Check ClickHouse container
+sudo docker ps --filter name=mars-clickhouse
+
+# Installation completed
+echo "MARS Rclone installation completed"
+
+
+
+
 ###########№##################
+
+
+####################################
 
 
 Этап ?. Установка Ollama
