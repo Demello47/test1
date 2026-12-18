@@ -123,6 +123,40 @@ sudo trivy image \
   ubuntu:24.04
 Официальный проект: github.com/aquasecurity/trivy
 
+##############################2##2##222222
+
+Syft создаёт SBOM (Software Bill of Materials) — список программных компонентов, библиотек и зависимостей внутри Docker-образов.
+1. Скачиваем официальный установочный скрипт
+
+curl -fsSL https://raw.githubusercontent.com/anchore/syft/main/install.sh -o /tmp/syft-install.sh
+
+2. Проверяем содержимое скрипта
+
+less /tmp/syft-install.sh
+
+Для выхода нажми q.
+
+3. Устанавливаем Syft
+
+sudo sh /tmp/syft-install.sh -b /usr/local/bin
+
+4. Проверяем установку
+syft version
+5. Проверяем работу на существующем Docker-образе Ubuntu
+
+sudo syft docker:ubuntu:24.04
+
+6. Создаём каталог для отчётов безопасности
+
+sudo mkdir -p /opt/ai/security/reports
+
+Сохраняем отчёт:
+
+sudo syft docker:ubuntu:24.04 -o cyclonedx-json | sudo tee /opt/ai/security/reports/ubuntu-sbom.json > /dev/null
+
+
+
+
 
 Этап ?. Установка Ollama
 Ollama — это движок, который будет запускать наши локальные AI-модели без подключения к интернету после их загрузки.
