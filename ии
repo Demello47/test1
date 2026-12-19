@@ -384,7 +384,73 @@ echo "MARS Vector installation completed"
 
 ####################################
 
+# Check operating system
+echo "===== UBUNTU ====="
+cat /etc/os-release
 
+# Check GPU and NVIDIA driver
+echo "===== NVIDIA ====="
+nvidia-smi
+
+# Check Docker
+echo "===== DOCKER ====="
+docker --version
+docker compose version
+sudo systemctl is-active docker
+
+# Check NVIDIA Container Toolkit
+echo "===== NVIDIA TOOLKIT ====="
+nvidia-ctk --version
+
+# Check security tools
+echo "===== SECURITY TOOLS ====="
+trivy --version
+syft version
+tcpdump --version
+
+# Check system utilities
+echo "===== SYSTEM TOOLS ====="
+for APP in htop iotop iostat jq zstd restic; do
+    command -v "$APP" || echo "$APP: NOT INSTALLED"
+done
+
+# Check ClickHouse
+echo "===== CLICKHOUSE ====="
+sudo docker ps -a --filter name=mars-clickhouse
+
+# Check Rclone
+echo "===== RCLONE ====="
+rclone version
+
+# Check Vector
+echo "===== VECTOR ====="
+vector --version
+systemctl is-active vector
+
+# Check AI components
+echo "===== AI ====="
+sudo docker ps -a --filter name=ollama
+sudo docker ps -a --filter name=webui
+
+# Check CPU
+echo "===== CPU ====="
+nproc
+
+# Check RAM
+echo "===== RAM ====="
+free -h
+
+# Check storage
+echo "===== STORAGE ====="
+lsblk
+df -h
+
+# Check MARS directories
+echo "===== MARS DIRECTORIES ====="
+sudo ls -la /opt/mars/
+sudo ls -la /data/mars/
+
+echo "===== CHECK COMPLETED ====="
 
 ####################################
 
