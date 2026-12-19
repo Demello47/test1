@@ -319,8 +319,80 @@ echo "MARS Rclone installation completed"
 
 ###########№##################
 
+ 5 — установка Vector
+Vector будет отвечать за парсинг логов, дисковую буферизацию и передачу данных в ClickHouse.
+Создай файл nano install_vector.sh и вставь весь следующий блок:
+
+
+#!/bin/bash
+
+# Stop on errors
+set -e
+set -o pipefail
+
+# Install required packages
+sudo apt update
+sudo apt install -y curl gnupg ca-certificates
+
+# Download official Vector repository setup script
+curl -fsSL https://setup.vector.dev \
+  -o /tmp/vector-setup.sh
+
+# Review installation script
+less /tmp/vector-setup.sh
+
+# Confirm repository setup
+read -r -p "Continue installation? (yes/no): " ANSWER
+
+if [ "$ANSWER" != "yes" ]; then
+    exit 1
+fi
+
+# Add official Vector repository
+sudo bash /tmp/vector-setup.sh
+
+# Install Vector
+sudo apt update
+sudo apt install -y vector
+
+# Stop default Vector service
+sudo systemctl disable --now vector
+
+# Create configuration directories
+sudo mkdir -p /opt/mars/vector
+sudo mkdir -p /opt/mars/logs/vector
+sudo mkdir -p /opt/mars/vector/parsers
+
+# Create data directories
+sudo mkdir -p /data/mars/buffer/vector
+sudo mkdir -p /data/mars/unparsed
+sudo mkdir -p /data/mars/test
+
+# Check Vector version
+vector --version
+
+# Check Rclone version
+rclone version
+
+# Check ClickHouse container
+sudo docker ps --filter name=mars-clickhouse
+
+# Installation completed
+echo "MARS Vector installation completed"
+
+
 
 ####################################
+
+
+
+####################################
+
+
+
+####################################
+
+
 
 
 Этап ?. Установка Ollama
