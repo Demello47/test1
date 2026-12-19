@@ -454,6 +454,28 @@ echo "===== CHECK COMPLETED ====="
 
 ####################################
 
+
+# Check ClickHouse published ports
+sudo docker port mars-clickhouse
+
+# Check port configuration
+sudo docker inspect mars-clickhouse \
+  --format '{{json .HostConfig.PortBindings}}'
+
+# Check Docker network configuration
+sudo docker network inspect mars-backend \
+  --format 'Internal: {{.Internal}}'
+
+# Check listening ports
+sudo ss -lntp | grep -E ':8123|:9000'
+
+# Test ClickHouse HTTP connection
+curl --max-time 5 http://127.0.0.1:8123/ping
+
+# Check ClickHouse startup logs
+sudo docker logs --tail 30 mars-clickhouse
+################
+
 4. Следующий этап — установка оставшихся системных зависимостей
 Все команды одним блоком:
 
