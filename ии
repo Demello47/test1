@@ -729,7 +729,43 @@ sudo ubuntu-drivers install --gpgpu nvidia:580-server
 
 ####################################
 
+# Check available driver versions
+apt-cache policy nvidia-driver-580-open
 
+# Check precompiled kernel module
+apt-cache policy linux-modules-nvidia-580-open-$(uname -r)
+
+# Simulate driver installation
+sudo apt-get install --simulate \
+    linux-modules-nvidia-580-open-$(uname -r) \
+    nvidia-driver-580-open
+
+
+#####
+
+# Install NVIDIA driver and precompiled kernel module
+sudo apt install \
+    linux-modules-nvidia-580-open-$(uname -r) \
+    nvidia-driver-580-open
+
+#####
+
+
+# Check NVIDIA driver
+nvidia-smi
+
+# Check Secure Boot
+mokutil --sb-state
+
+# Check driver signature
+modinfo -F signer nvidia
+
+# Check Ollama GPU detection
+sudo journalctl -u ollama -b --no-pager | grep -Ei 'cuda|vulkan|driver|inference'
+
+
+################
+#####################
 
 Этап ?. Установка Ollama
 Ollama — это движок, который будет запускать наши локальные AI-модели без подключения к интернету после их загрузки.
