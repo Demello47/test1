@@ -681,6 +681,27 @@ echo "===== OLLAMA INSTALLATION COMPLETE ====="
 
 ####################################
 
+# Update package information
+sudo apt update
+
+# Check recommended NVIDIA drivers
+sudo ubuntu-drivers devices
+
+# Check available server drivers
+sudo ubuntu-drivers list --gpgpu
+
+# Check installed NVIDIA packages
+dpkg -l | grep nvidia-driver
+
+# Check Secure Boot status
+mokutil --sb-state
+
+# Check current kernel
+uname -r
+
+# Check current GPU driver
+nvidia-smi
+
 
 ####################################
 
