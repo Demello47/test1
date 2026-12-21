@@ -703,6 +703,30 @@ uname -r
 nvidia-smi
 
 
+##########################
+
+# Update package information
+sudo apt update
+
+# Check recommended NVIDIA driver
+sudo ubuntu-drivers devices
+
+# Check available server drivers
+sudo ubuntu-drivers list --gpgpu
+
+# Check current kernel
+uname -r
+
+# Check current driver signature
+modinfo -F signer nvidia
+
+# Check available precompiled NVIDIA modules
+apt-cache search "^linux-modules-nvidia-.*-$(uname -r)$"
+
+########################
+
+sudo ubuntu-drivers install --gpgpu nvidia:580-server
+
 ####################################
 
 
