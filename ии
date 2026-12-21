@@ -514,6 +514,110 @@ echo "===== MARS CHECK COMPLETED ====="
 
 ####################################
 
+#!/bin/bash
+
+# Stop on errors
+set -e
+
+# Update package lists
+sudo apt update
+
+# Install system packages
+sudo apt install -y \
+    restic \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-dev \
+    build-essential \
+    pkg-config \
+    libssl-dev \
+    libffi-dev \
+    apt-offline \
+    dpkg-dev \
+    nginx \
+    nodejs \
+    npm \
+    sqlite3
+
+# Stop Nginx until configuration
+sudo systemctl disable --now nginx
+
+# Create MARS directories
+sudo mkdir -p /opt/mars/{api,ai,web,offline}
+
+# Create offline repository directories
+sudo mkdir -p /opt/mars/offline/{apt,python,docker,models,docs,vscode,trivy,sources}
+
+# Create data directories
+sudo mkdir -p /data/mars/{backups,models}
+
+# Create Python virtual environment
+sudo python3 -m venv /opt/mars/venv
+
+# Update Python package tools
+sudo /opt/mars/venv/bin/pip install \
+    --upgrade pip setuptools wheel
+
+# Install Python libraries
+sudo /opt/mars/venv/bin/pip install \
+    fastapi \
+    uvicorn \
+    clickhouse-connect \
+    pydantic \
+    pydantic-settings \
+    python-dotenv \
+    python-multipart \
+    requests \
+    httpx \
+    jinja2 \
+    pytest \
+    psutil \
+    pyyaml \
+    zstandard
+
+# Save installed Python package versions
+sudo /opt/mars/venv/bin/pip freeze | \
+    sudo tee /opt/mars/offline/python/requirements.txt
+
+# Download Python packages for offline installation
+sudo /opt/mars/venv/bin/pip download \
+    -r /opt/mars/offline/python/requirements.txt \
+    -d /opt/mars/offline/python/
+
+# Check Python dependencies
+sudo /opt/mars/venv/bin/pip check
+
+# Check installed versions
+echo "===== VERSION CHECK ====="
+
+python3 --version
+node --version
+npm --version
+nginx -v
+restic version
+rclone version
+vector --version
+docker --version
+
+# Check ClickHouse connection
+echo "===== CLICKHOUSE ====="
+curl --fail --max-time 5 http://172.18.0.2:8123/ping
+
+# Check disk space
+echo "===== DISK SPACE ====="
+df -h /
+
+# Check memory
+echo "===== MEMORY ====="
+free -h
+
+# Check offline repository size
+echo "===== OFFLINE REPOSITORY ====="
+sudo du -sh /opt/mars/offline/*
+
+echo "===== INSTALLATION COMPLETE ====="
+
 
 ####################################
 
