@@ -622,6 +622,63 @@ echo "===== INSTALLATION COMPLETE ====="
 ####################################
 
 
+Установка Ollama
+
+#!/bin/bash
+
+# Stop on errors
+set -e
+
+# Check NVIDIA GPU
+nvidia-smi
+
+# Download official Ollama installer
+sudo curl -fL https://ollama.com/install.sh \
+    -o /opt/mars/offline/sources/ollama-install.sh
+
+# Review installation script
+sudo less /opt/mars/offline/sources/ollama-install.sh
+
+# Install Ollama
+sudo sh /opt/mars/offline/sources/ollama-install.sh
+
+# Prepare model storage
+sudo mkdir -p /data/mars/models
+sudo chown ollama:ollama /data/mars/models
+
+# Create service configuration directory
+sudo mkdir -p /etc/systemd/system/ollama.service.d
+
+# Configure local access and model storage
+sudo tee /etc/systemd/system/ollama.service.d/mars.conf > /dev/null <<'EOF'
+[Service]
+Environment="OLLAMA_HOST=127.0.0.1:11434"
+Environment="OLLAMA_MODELS=/data/mars/models"
+Environment="OLLAMA_NO_CLOUD=1"
+EOF
+
+# Reload service configuration
+sudo systemctl daemon-reload
+sudo systemctl enable ollama
+sudo systemctl restart ollama
+
+# Wait for service startup
+sleep 5
+
+# Check Ollama version
+ollama --version
+
+# Check Ollama API
+curl --fail http://127.0.0.1:11434/api/version
+
+# Check listening port
+sudo ss -lntp | grep ':11434'
+
+# Check GPU detection
+sudo journalctl -u ollama -n 50 --no-pager
+
+echo "===== OLLAMA INSTALLATION COMPLETE ====="
+
 ####################################
 
 
