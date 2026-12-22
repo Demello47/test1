@@ -799,3 +799,40 @@ sudo dpkg --audit
 
 
 #####################
+
+# Download AI model
+ollama pull qwen2.5-coder:14b
+
+# Check installed models
+ollama list
+
+# Show model information
+ollama show qwen2.5-coder:14b
+
+# Test Python code analysis in Russian
+ollama run qwen2.5-coder:14b --verbose \
+"Объясни на русском языке, что проверяет этот Python-код.
+Почему тест завершится с FAIL?
+Какие возможные причины неисправности?
+Отдели факты от предположений.
+
+def check_voltage(voltage):
+    if 11.5 <= voltage <= 12.5:
+        return 'PASS'
+    return 'FAIL'
+
+print(check_voltage(10.3))"
+
+# Check GPU acceleration
+ollama ps
+
+# Check GPU memory usage
+nvidia-smi
+
+# Check model storage
+sudo du -sh /data/mars/models/
+
+# Check available disk space
+df -h /
+
+
