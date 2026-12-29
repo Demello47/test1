@@ -835,4 +835,158 @@ sudo du -sh /data/mars/models/
 # Check available disk space
 df -h /
 
+###############################
+
+##########################₽₽₽#
+
+
+#!/usr/bin/env bash
+# MARS | Ubuntu | Offline import into the existing local Ollama service.
+# Usage: bash mars_import.sh [GGUF folder] [all|coder|qwen|bge|vision]
+# Existing tags are tested, never overwritten. No downloads or sudo required.
+set -euo pipefail
+umask 077
+export OLLAMA_HOST=http://127.0.0.1:11434
+export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1
+src=${1:-$HOME}
+mode=${2:-all}
+case "$mode" in
+  all|coder|qwen|bge|vision) ;;
+  *) echo 'Choose all, coder, qwen, bge or vision.' >&2; exit 2 ;;
+esac
+for app in ollama jq curl sha256sum python3; do
+    command -v "$app" >/dev/null || { echo "Missing: $app"; exit 1; }
+done
+cd -- "$src"
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+curl -fsS --max-time 10 "$OLLAMA_HOST/api/version" | jq -e -r '.version'
+curl -fsS --max-time 10 "$OLLAMA_HOST/api/tags" > "$work/tags.json"
+jq -e '.models | type == "array"' "$work/tags.json" >/dev/null
+echo "Source: $PWD"
+df -h /data/mars/models 2>/dev/null || df -h .
+
+# Check exact source files before importing. Hashes from the publishers' GGUF pages.
+coder=qwen2.5-coder-14b-instruct-q4_k_m.gguf
+qwen=Qwen3-8B-Q4_K_M.gguf
+bge=bge-m3-FP16.gguf
+vl=Qwen3VL-8B-Instruct-Q4_K_M.gguf
+proj=mmproj-Qwen3VL-8B-Instruct-F16.gguf
+check_file() {
+    if [[ "$mode" == all || "$mode" == "$1" ]]; then
+        printf '%s  %s\n' "$2" "$3" >> "$work/SHA256SUMS"
+    fi
+}
+check_file coder c1e659736d89ac1065fb495330fb824d94001974a4bfa78e7270e43476a8d940 "$coder"
+check_file qwen d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785 "$qwen"
+check_file bge daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c "$bge"
+check_file vision 67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2 "$vl"
+check_file vision ca524100ebf825c9a870db1c580d03879e0da0ab2541697e2458e64891cf9d38 "$proj"
+if ! sha256sum -c "$work/SHA256SUMS"; then
+    echo 'Stopped before import. Check filenames, folder, file versions and hashes.'
+    find . -maxdepth 2 -type f -iname '*.gguf' -print
+    exit 1
+fi
+
+# Post only to loopback. Print server errors without dumping embedding arrays.
+post() {
+    local endpoint=$1 body=$2
+    : > "$work/result.json" || return 1
+    if ! curl --silent --show-error --fail-with-body --max-time 300 \
+        -H 'Content-Type: application/json' --data-binary "$body" \
+        -o "$work/result.json" "$OLLAMA_HOST/api/$endpoint"; then
+        head -c 750 "$work/result.json" 2>/dev/null || true
+        echo
+        return 1
+    fi
+}
+
+# Produce a local PNG test fixture with red and blue halves. No external files.
+vision_png() {
+    python3 - <<'PY'
+import base64, struct, zlib
+def chunk(name, data):
+    return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data))
+row = b"\x00" + b"\xff\x00\x00"*168 + b"\x00\x00\xff"*168
+png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",336,224,8,2,0,0,0))
+       + chunk(b"IDAT",zlib.compress(row*224)) + chunk(b"IEND",b""))
+print(base64.b64encode(png).decode())
+PY
+}
+
+# Use one or two local FROM files. Keep temporary paths simple, including for source folders with spaces.
+import_model() {
+    local tag=$1 file
+    shift
+    if jq -e --arg t "$tag" 'any(.models[]; .name == $t or .model == $t)' "$work/tags.json" >/dev/null; then
+        echo "Existing tag $tag: testing as-is. No replacement or source match assumed."
+        return
+    fi
+    : > "$work/Modelfile" || return 1
+    for file in "$@"; do
+        ln -s -- "$PWD/$file" "$work/$file" || return 1
+        printf 'FROM ./%s\n' "$file" >> "$work/Modelfile" || return 1
+    done
+    ollama create "$tag" -f "$work/Modelfile"
+}
+
+test_model() {
+    local kind=$1 tag=$2 prompt body image=''
+    ollama show "$tag" || return 1
+    if [[ "$kind" == bge ]]; then
+        post embed "$(jq -nc --arg m "$tag" '{model:$m,input:"Проверка напряжения платы",keep_alive:"1m"}')" || return 1
+        jq -e '(.embeddings[0]|length) == 1024' "$work/result.json" >/dev/null || {
+            echo 'Unexpected embedding dimension. Expected 1024.'; return 1;
+        }
+        echo 'Embedding dimension: 1024'
+        return
+    fi
+    case "$kind" in
+        coder) prompt="Объясни коротко по-русски, что напечатает Python и почему: v=10.3; print('PASS' if 11.5 <= v <= 12.5 else 'FAIL')" ;;
+        qwen) prompt="В логе SN=A123 RESULT=FAIL. Назови только серийный номер и результат. /no_think" ;;
+        vision)
+            post show "$(jq -nc --arg m "$tag" '{model:$m}')" || return 1
+            jq -e '(.capabilities // []) | index("vision") != null' "$work/result.json" >/dev/null || {
+                echo 'Vision capability missing. The projector was not confirmed.'; return 1;
+            }
+            image=$(vision_png) || return 1
+            prompt="Назови по-русски цвета левой и правой половин изображения. Только два цвета слева направо."
+            ;;
+    esac
+    body=$(jq -nc --arg m "$tag" --arg p "$prompt" --arg img "$image" \
+        '{model:$m,prompt:$p,stream:false,keep_alive:"1m",options:{num_ctx:4096,num_predict:384,temperature:0}} + (if $img!="" then {images:[$img]} else {} end)') || return 1
+    post generate "$body" || return 1
+    jq -er 'if .done and ((.response//"")|length)>0 then .response else error(.error // "Empty response") end' "$work/result.json"
+}
+
+# A failed test does not erase any model. Explicitly unload between tests.
+failed=0
+run_one() {
+    local kind=$1 tag=$2
+    if [[ "$mode" != all && "$mode" != "$kind" ]]; then return; fi
+    shift 2
+    echo "===== $tag ====="
+    if ! import_model "$tag" "$@"; then
+        echo "IMPORT FAILED: $tag"
+        failed=1
+        return 0
+    fi
+    if test_model "$kind" "$tag"; then
+        echo "API responded. Check the answer and PROCESSOR below."
+    else
+        echo "TEST FAILED: $tag"
+        failed=1
+    fi
+    ollama ps
+    ollama stop "$tag" || echo 'Model already unloaded or unavailable.'
+}
+run_one coder mars-coder:14b "$coder"
+run_one qwen mars-qwen3:8b "$qwen"
+run_one bge mars-bge-m3:fp16 "$bge"
+run_one vision mars-vision:8b "$vl" "$proj"
+echo '===== LOCAL MODELS ====='
+ollama list
+exit "$failed"
+
+#########################@@@@
 
